@@ -184,7 +184,7 @@ export const prose: Record<Lang, Record<ProsePageKey, ProseContent>> = {
           id: 'open-source',
           heading: 'Open source and governance',
           paragraphs: [
-            'Every project is released under the Apache 2.0 licence and developed in the open on <a href="https://github.com/Pilotariak">GitHub</a>, where the organisation has existed since 2019. Pilotariak is maintained by Nicolas Lamirault with community contributors. Contributions follow each repository’s CONTRIBUTING guide and the Developer Certificate of Origin.',
+            'Every project is released under the Apache 2.0 licence and developed in the open on <a href="https://github.com/Pilotariak">GitHub</a>, where the organisation has existed since 2019. Pilotariak is maintained by its contributors. Contributions follow each repository’s CONTRIBUTING guide and the Developer Certificate of Origin.',
           ],
         },
         {
@@ -443,7 +443,7 @@ export const prose: Record<Lang, Record<ProsePageKey, ProseContent>> = {
           id: 'open-source',
           heading: 'Open source et gouvernance',
           paragraphs: [
-            'Chaque projet est publié sous licence Apache 2.0 et développé ouvertement sur <a href="https://github.com/Pilotariak">GitHub</a>, où l’organisation existe depuis 2019. Pilotariak est maintenu par Nicolas Lamirault avec des contributeurs de la communauté. Les contributions suivent le guide CONTRIBUTING de chaque dépôt et le Developer Certificate of Origin.',
+            'Chaque projet est publié sous licence Apache 2.0 et développé ouvertement sur <a href="https://github.com/Pilotariak">GitHub</a>, où l’organisation existe depuis 2019. Pilotariak est maintenu par ses contributeurs. Les contributions suivent le guide CONTRIBUTING de chaque dépôt et le Developer Certificate of Origin.',
           ],
         },
         {
