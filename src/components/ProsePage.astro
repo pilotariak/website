@@ -6,15 +6,20 @@ import Footer from "./Footer.astro";
 import Nav from "./Nav.astro";
 import Layout from "../layouts/Layout.astro";
 import { prose, type ProsePageKey } from "../i18n/pages";
-import type { Lang } from "../i18n/utils";
+import { useTranslatedPath, useTranslations, type Lang } from "../i18n/utils";
 
 interface Props {
   page: ProsePageKey;
 }
 
 const lang = (Astro.currentLocale ?? "en") as Lang;
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
 const content = prose[lang][Astro.props.page];
-const updatedLabel = lang === "fr" ? "Dernière mise à jour :" : "Last updated:";
+const sections = content.sections;
+// A table of contents only helps when there is something to jump between.
+const hasToc = sections.length > 2;
+const number = (index: number) => String(index + 1).padStart(2, "0");
 ---
 
 <Layout
@@ -25,42 +30,101 @@ const updatedLabel = lang === "fr" ? "Dernière mise à jour :" : "Last updated:
 >
   <Nav />
   <main id="main" tabindex="-1">
-    <section class="prose-hero">
-      <div class="container prose-hero__inner">
-        <p class="eyebrow eyebrow--light">{content.eyebrow}</p>
-        <h1 class="prose-hero__title">{content.title}</h1>
-        <p class="prose-hero__intro" set:html={content.intro} />
-        {
-          content.updated && (
-            <p class="prose-hero__updated">
-              {updatedLabel} <time datetime={content.updated}>{content.updated}</time>
-            </p>
-          )
-        }
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero__gradient" aria-hidden="true">
+        <div class="hero__circle hero__circle--1"></div>
+        <div class="hero__circle hero__circle--2"></div>
+      </div>
+      <div class="container hero__inner">
+        <div class="hero__content">
+          <a href={tp("/")} class="hero__back">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 3L6 8l4 5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            {t("prose.back")}
+          </a>
+          <p class="eyebrow eyebrow--light hero__eyebrow">{content.eyebrow}</p>
+          <h1 class="hero__title" id="page-title">{content.title}</h1>
+          <p class="hero__subtitle" set:html={content.intro} />
+          {
+            content.updated && (
+              <p class="hero__updated">
+                {t("prose.updated")}{" "}
+                <time datetime={content.updated}>{content.updated}</time>
+              </p>
+            )
+          }
+        </div>
       </div>
     </section>
 
-    <div class="section">
-      <div class="container prose">
+    <div class="section prose-body">
+      <div class:list={["container", "prose-layout", { "prose-layout--toc": hasToc }]}>
         {
-          content.sections.map((section) => (
-            <section id={section.id} aria-labelledby={`${section.id}-title`}>
-              <h2 id={`${section.id}-title`}>{section.heading}</h2>
-              {section.paragraphs?.map((p) => <p set:html={p} />)}
-              {section.items && (
-                <ul>
-                  {section.items.map((item) => <li set:html={item} />)}
-                </ul>
-              )}
-              {section.code && (
-                <figure class="prose__code">
-                  <figcaption>{section.code.label}</figcaption>
-                  <pre><code>{section.code.content}</code></pre>
-                </figure>
-              )}
-            </section>
-          ))
+          hasToc && (
+            <nav class="toc" aria-label={t("prose.tocAria")}>
+              <p class="eyebrow toc__title">{t("prose.toc")}</p>
+              <ol class="toc__list">
+                {sections.map((section, index) => (
+                  <li>
+                    <a href={`#${section.id}`} class="toc__link">
+                      <span class="toc__number">{number(index)}</span>
+                      {section.heading}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
         }
+
+        <div class="prose">
+          {
+            sections.map((section, index) => (
+              <section
+                id={section.id}
+                class="prose-card"
+                aria-labelledby={`${section.id}-title`}
+              >
+                <p class="prose-card__number" aria-hidden="true">
+                  {number(index)}
+                </p>
+                <h2 id={`${section.id}-title`}>{section.heading}</h2>
+                {section.paragraphs?.map((p) => <p set:html={p} />)}
+                {section.items && (
+                  <ul>
+                    {section.items.map((item) => <li set:html={item} />)}
+                  </ul>
+                )}
+                {section.code && (
+                  <figure class="code-card">
+                    <div class="code-card__bar">
+                      <span class="code-card__dots" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <figcaption>{section.code.label}</figcaption>
+                    </div>
+                    <pre><code>{section.code.content}</code></pre>
+                  </figure>
+                )}
+              </section>
+            ))
+          }
+        </div>
       </div>
     </div>
   </main>
@@ -68,105 +132,374 @@ const updatedLabel = lang === "fr" ? "Dernière mise à jour :" : "Last updated:
 </Layout>
 
 <style>
-  .prose-hero {
-    background-color: var(--ink);
+  /* ── Hero: same red → cream phase as the home and project pages ── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(120px + env(safe-area-inset-top));
+  }
+
+  /* The fade to cream has a fixed height so long intros stay on red. */
+  .hero__gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--red) 0,
+      var(--red-dark) calc(100% - 160px),
+      var(--cream) 100%
+    );
+    z-index: 0;
+  }
+
+  .hero__circle {
+    position: absolute;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+  }
+
+  .hero__circle--1 {
+    width: 420px;
+    height: 420px;
+    top: -80px;
+    right: -80px;
+  }
+
+  .hero__circle--2 {
+    width: 240px;
+    height: 240px;
+    top: 180px;
+    left: -60px;
+  }
+
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero__content {
+    max-width: 760px;
+    padding-bottom: 160px;
+  }
+
+  .hero__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.65);
+    margin-bottom: var(--space-lg);
+    transition: color 150ms ease;
+  }
+
+  .hero__back:hover {
     color: var(--white);
-    padding-block: var(--space-hero) var(--space-3xl);
   }
 
-  .prose-hero__inner {
-    max-width: 800px;
+  .hero__eyebrow {
+    margin-bottom: var(--space-md);
   }
 
-  .prose-hero__title {
-    font-size: clamp(36px, 5vw, 56px);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.5px;
-    margin-block: var(--space-sm) var(--space-md);
+  .hero__title {
+    font-size: clamp(36px, 5.5vw, 60px);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin-bottom: var(--space-lg);
   }
 
-  .prose-hero__intro {
+  .hero__subtitle {
     font-size: 18px;
     line-height: 1.7;
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.82);
   }
 
-  .prose-hero__updated {
-    margin-top: var(--space-md);
+  .hero__subtitle :global(strong) {
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .hero__updated {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: var(--space-lg);
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: var(--radius-pill);
+  }
+
+  /* ── Body: table of contents + section cards ───────────────── */
+  .prose-body {
+    padding-top: var(--space-lg);
+  }
+
+  .prose-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prose-layout--toc {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+
+  .toc {
+    position: sticky;
+    top: 96px;
+    padding: var(--space-lg);
+    background-color: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .toc__title {
+    margin-bottom: var(--space-md);
+  }
+
+  .toc__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .toc__link {
+    display: flex;
+    gap: var(--space-sm);
+    padding: 6px var(--space-xs);
+    margin-inline: calc(-1 * var(--space-xs));
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.6);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .toc__link:hover {
+    background-color: var(--red-soft);
+    color: var(--red-dark);
+  }
+
+  .toc__number {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.65;
+    color: var(--red);
   }
 
   .prose {
-    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    max-width: 860px;
     color: var(--text);
     line-height: 1.7;
   }
 
-  .prose section + section {
-    margin-top: var(--space-2xl);
+  .prose-card {
+    scroll-margin-top: 88px;
+    padding: var(--space-xl);
+    background-color: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .prose-card:hover {
+    border-color: var(--red-border);
+    box-shadow: 0 4px 12px rgba(103, 18, 31, 0.07);
+  }
+
+  .prose-card__number {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--red);
+    margin-bottom: var(--space-xs);
   }
 
   .prose h2 {
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 800;
     color: var(--ink);
-    line-height: 1.2;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
     margin-bottom: var(--space-md);
   }
 
   .prose p + p,
   .prose p + ul,
-  .prose ul + figure,
-  .prose p + figure {
+  .prose p + figure,
+  .prose ul + figure {
     margin-top: var(--space-md);
   }
 
   .prose ul {
-    padding-left: var(--space-lg);
-    list-style: disc;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
   }
 
-  .prose li + li {
-    margin-top: var(--space-xs);
+  .prose li {
+    position: relative;
+    padding-left: var(--space-lg);
+  }
+
+  .prose li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 0.68em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--red);
   }
 
   .prose :global(a) {
     color: var(--red);
+    font-weight: 600;
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-color: var(--red-border);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  .prose :global(a:hover) {
+    text-decoration-color: var(--red);
+  }
+
+  .prose :global(strong) {
+    color: var(--ink);
   }
 
   .prose :global(code) {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.9em;
+    font-size: 0.88em;
+    color: var(--ink);
     background-color: var(--surface-alt);
+    border: 1px solid var(--line);
     border-radius: var(--radius-sm);
     padding: 1px 6px;
     overflow-wrap: anywhere;
   }
 
-  .prose__code figcaption {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: var(--space-xs);
+  /* Code samples reuse the dark "server card" look of the project pages. */
+  .code-card {
+    overflow: hidden;
+    background-color: var(--panel);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 32px var(--shadow);
   }
 
-  .prose__code pre {
-    background-color: var(--panel);
-    color: var(--cream);
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
+  .code-card__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .code-card__dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .code-card__dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .code-card figcaption {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .code-card pre {
+    margin: 0;
+    padding: var(--space-md) var(--space-lg);
     overflow-x: auto;
     font-size: 14px;
     line-height: 1.6;
+    color: var(--cream);
   }
 
-  .prose__code pre code {
+  .prose .code-card pre :global(code),
+  .prose .code-card pre code {
+    font-size: inherit;
+    color: inherit;
     background: none;
+    border: none;
     padding: 0;
     overflow-wrap: normal;
+  }
+
+  @media (max-width: 1024px) {
+    .prose-layout--toc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      padding-top: calc(100px + env(safe-area-inset-top));
+    }
+
+    .hero__gradient {
+      background: linear-gradient(
+        to bottom,
+        var(--red) 0,
+        var(--red-dark) calc(100% - 120px),
+        var(--cream) 100%
+      );
+    }
+
+    .hero__content {
+      padding-bottom: 120px;
+    }
+
+    .hero__title {
+      letter-spacing: -1px;
+    }
+
+    .hero__subtitle {
+      font-size: 17px;
+    }
+
+    .prose-card {
+      padding: var(--space-lg);
+    }
+
+    .prose h2 {
+      font-size: 21px;
+    }
+
+    .code-card pre {
+      padding: var(--space-md);
+      font-size: 13px;
+    }
   }
 </style>
