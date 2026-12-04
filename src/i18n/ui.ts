@@ -27,6 +27,12 @@ export const ui = {
     'footer.contact': 'Contact',
     'footer.privacy': 'Confidentialité',
 
+    // ── Prose pages (developers, about, contact, privacy, 404) ───
+    'prose.back': 'Pilotariak',
+    'prose.toc': 'Sur cette page',
+    'prose.tocAria': 'Sommaire de la page',
+    'prose.updated': 'Dernière mise à jour :',
+
     // ── Hero (index) ─────────────────────────────────────────────
     'hero.ariaLabel': 'Présentation de Pilotariak',
     'hero.eyebrow': 'Open Source · Pelote Basque',
@@ -410,6 +416,12 @@ export const ui = {
     'footer.about': 'About',
     'footer.contact': 'Contact',
     'footer.privacy': 'Privacy',
+
+    // ── Prose pages (developers, about, contact, privacy, 404) ───
+    'prose.back': 'Pilotariak',
+    'prose.toc': 'On this page',
+    'prose.tocAria': 'Table of contents',
+    'prose.updated': 'Last updated:',
 
     // ── Hero (index) ─────────────────────────────────────────────
     'hero.ariaLabel': 'About Pilotariak',
