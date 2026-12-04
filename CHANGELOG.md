@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0](https://github.com/pilotariak/website/compare/pilotariak-website-v0.6.0...pilotariak-website-v0.7.0) (2026-12-04)
+
+
+### 🚀 Features
+
+* **aeo:** improve agent readiness for orank scan ([#42](https://github.com/pilotariak/website/issues/42)) ([09ffc13](https://github.com/pilotariak/website/commit/09ffc13c6a27c5653e2672cc37b7a8e1bc962528))
+* **frontis:** add rankings subgraph to the Frontis page ([#44](https://github.com/pilotariak/website/issues/44)) ([09e5550](https://github.com/pilotariak/website/commit/09e5550c2ae8d475d4a15812826c0e7fbb87a4e6))
+
+
+### 🐛 Bug Fixes
+
+* **about:** credit contributors instead of a named maintainer ([#46](https://github.com/pilotariak/website/issues/46)) ([4e54406](https://github.com/pilotariak/website/commit/4e54406b84e364d8ece8983e49d14354d7e4731b))
+* **design:** align prose pages with the site theme ([#47](https://github.com/pilotariak/website/issues/47)) ([9186319](https://github.com/pilotariak/website/commit/91863198a495a37eeb5c840d4523bbabdd491afc))
+
 ## [0.6.0](https://github.com/pilotariak/website/compare/pilotariak-website-v0.5.0...pilotariak-website-v0.6.0) (2026-10-24)
 
 
